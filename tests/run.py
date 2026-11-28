@@ -919,7 +919,10 @@ local m=Mailwright; m:Emit('ADDON_LOADED','Mailwright')
 InputUtil={IsGamepadUIEnabled=function() return true end}
 MailFrame:Hide(); MailItem1=CreateFrame('Frame',nil,InboxFrame)
 MailItem1.Button=CreateFrame('Button',nil,MailItem1)
+local nativeClick=function() end
+MailItem1.Button:SetScript('OnClick',nativeClick)
 m:PrepareMailboxUI(); assert(m.inboxChecks[1] and m.openAll and m.settingsButton)
+assert(MailItem1.Button:GetScript('OnClick')==nativeClick)
 """)
 lua, compile_fn = runtime()
 check('controller recipient menu fills the visible draft without changing tab or focus', r"""

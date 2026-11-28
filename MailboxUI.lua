@@ -163,7 +163,9 @@ function M:InstallInboxRow(slot, row, native)
     end)
     tip(check, "Select mail. Shift: range. Ctrl: same sender.")
     self.inboxChecks[slot] = {check = check, row = row, native = native}
-    if native then
+    -- Let Blizzard open native mail rows in its own execution context.
+    local controller = InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled()
+    if native and not controller then
         local original = native:GetScript("OnClick")
         native:SetScript("OnClick", function(b, ...)
             if M.mailOpen and not M.conflict then

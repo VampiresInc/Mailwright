@@ -1,7 +1,5 @@
-# Mailwright 0.2.17 - Offline friends remain selectable
+# Mailwright 0.2.18 - Controller UI inbox fix
 
-The Friends menu now keeps valid addresses selectable even when cached realm, faction, or ruleset information differs. Blizzard determines whether the mail can be delivered. Other recipient menus retain their compatibility checks.
+With Controller UI enabled at reload, opening a message uses Blizzard's native inbox row handler. This addresses the blocked-action error reported after opening a message, collecting its attachment, and closing the mailbox. Mailwright's selection checkboxes remain available. Shift/Ctrl shortcuts on native inbox rows and Mailwright's extra row tooltip details are available in the normal interface.
 
-Verified in-game on Forever. Automated tests cover selecting an offline friend with a cached ruleset mismatch.
-
-Packages: Retail, Classic Era, Mists Classic, Burning Crusade Anniversary, and Forever.
+Verified in Forever with Controller UI enabled by clicking the attachment and closing the mailbox. Navigation using only a controller still needs separate verification.
