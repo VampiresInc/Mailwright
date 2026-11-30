@@ -441,7 +441,7 @@ function M:ShowOptionsMenu(anchor)
         M.db.options.reserve = math.max(0, math.min(100, M.db.options.reserve + (IsShiftKeyDown() and -1 or 1))); M:ShowOptionsMenu(M.optionsAnchor)
     end}
     entries[#entries + 1] = {text = self:F("Delay: %s sec (cycle)", self.db.options.delay), action = function()
-        local n = M.db.options.delay + 0.25; M.db.options.delay = n > 2 and 0.25 or n; M:ShowOptionsMenu(M.optionsAnchor)
+        M:CycleCollectionDelay(); M:ShowOptionsMenu(M.optionsAnchor)
     end}
     entries[#entries + 1] = {text = "All settings...", action = function() M.menu:Hide(); M:OpenSettings() end}
     entries[#entries + 1] = {text = "Collect money only", action = function() M.menu:Hide(); M:StartQueue("money") end}

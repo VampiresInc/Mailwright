@@ -6,11 +6,15 @@ function M:Money(n)
     return self:F("%dg %ds %dc", math.floor(n / 10000), math.floor(n / 100) % 100, n % 100)
 end
 function M:Realm() return GetRealmName and GetRealmName() or "Unknown realm" end
+function M:NormalizeRuleset(value)
+    if self.forever and type(value) == "string" and value:lower():find("%f[%a]rp%f[%A]") then return "RP" end
+    return value
+end
 function M:Ruleset(realm)
     if not self.forever then return "Standard" end
     local r = string.lower(realm or self:Realm())
     if r:find("hardcore", 1, true) then return "Hardcore" end
-    if r:find("rp", 1, true) then return realm or self:Realm() end
+    if self:NormalizeRuleset(r) == "RP" then return "RP" end
     if r:find("pvp", 1, true) then return "PvP" end
     if r:find("pve", 1, true) or r:find("normal", 1, true) then return "Normal" end
     return realm or self:Realm()

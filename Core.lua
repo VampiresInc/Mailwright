@@ -2,13 +2,20 @@ local addon, ns = ...
 local M = CreateFrame("Frame")
 ns.M = M
 _G.Mailwright = M
-M.addon, M.version = addon, "0.2.18"
+M.addon, M.version = addon, "0.2.19"
 M.listeners, M.selection = {}, {}
 M.defaults = {language = "auto", reserve = 1, delay = 0.35, blockTrades = true, express = true,
-    autoSend = false, moneySubject = true, summary = true, auctions = true,
+    autoSend = false, moneySubject = true, summary = false, collectionMessages = true, inboxWarnings = false, auctions = true,
     rememberLastRecipient = true, showAttachTabs = true, items = true, money = true, quality = 0, bag = -1, category = "All"}
 function M:Print(s)
     if self.RecordOperationalIssue then self:RecordOperationalIssue(s) end
+    if self.db and (s == "Inbox changed unexpectedly; stopped safely."
+        or s == "Inbox changed before the next operation. Select the mail again.") then
+        if not self.db.options.inboxWarnings then return end
+        local now = GetTime()
+        if self.lastInboxWarning and now - self.lastInboxWarning < 3 then return end
+        self.lastInboxWarning = now
+    end
     if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cff66ccffMailwright:|r " .. tostring(self:L(s))) end
 end
 function M:Listen(event, callback)
@@ -32,7 +39,7 @@ function M:Initialize()
     if db.options.language ~= "auto" and db.options.language ~= "enUS"
         and not self.translations[db.options.language] then db.options.language = "auto" end
     db.options.reserve = math.max(0, math.min(100, tonumber(db.options.reserve) or 1))
-    db.options.delay = math.max(0.2, math.min(3, tonumber(db.options.delay) or 0.35))
+    db.options.delay = math.max(0.1, math.min(3, tonumber(db.options.delay) or 0.35))
     db.options.quality = math.max(0, math.min(5, math.floor(db.options.quality)))
     db.options.bag = math.max(-1, math.min(NUM_BAG_SLOTS or 4, math.floor(db.options.bag)))
     local categoryFound

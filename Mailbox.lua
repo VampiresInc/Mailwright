@@ -37,7 +37,7 @@ end
 function M:FinishQueue()
     local q = self.queue
     self.queue = nil
-    self:Print(self:F("Finished: %d messages processed.", q.completed))
+    if self.db.options.collectionMessages then self:Print(self:F("Finished: %d messages processed.", q.completed)) end
     self:RefreshUI()
     if q.finished then q.finished() end
 end

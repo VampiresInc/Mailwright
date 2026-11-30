@@ -948,4 +948,28 @@ assert(#friends==2 and friends[1].name=='Offline Friend' and friends[1].ok)
 assert(friends[2].ok)
 assert(m:SetRecipient(friends[1].name) and m:Recipient()=='Offline Friend')
 """)
+lua, compile_fn = runtime()
+check('Forever groups legacy RP shard records and preserves other ruleset restrictions', r"""
+local m=Mailwright
+realm='CAMWOW US2 Realm 4 RP'
+m:Emit('ADDON_LOADED','Mailwright')
+local client=m:Client()
+m.db.alts={
+ rp={name='Other Person',client=client,realm='CAMWOW US2 Realm 11 RP',ruleset='CAMWOW US2 Realm 11 RP'},
+ pvp={name='Pvp Person',client=client,ruleset='PvP'},
+}
+assert(m:Ruleset()=='RP')
+assert(m:CanRecipient('Other Person'))
+assert(not m:CanRecipient('Pvp Person'))
+local alts=m:Recipients('Alts')
+assert(#alts==1 and alts[1].ruleset=='RP' and alts[1].name=='Other Person')
+m.db.recent={{name='Other Person',client=client}}
+assert(m:SetRecipient(m:Recipients('Recent')[1].name))
+SendMailNameEditBox:SetText('')
+m.mailOpen=true
+local key=m:LastRecipientKey()
+m.db.lastRecipients[key:gsub('RP$',realm)]='Other Person'
+m:RestoreLastRecipient()
+assert(m:Recipient()=='Other Person')
+""")
 print('All Mailwright checks passed. In-game client testing is still required.')

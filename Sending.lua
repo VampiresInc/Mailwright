@@ -127,6 +127,10 @@ function M:RestoreLastRecipient()
         or not SendMailNameEditBox or self:Recipient() ~= "" then return end
     local key = self:LastRecipientKey()
     local name = key and self.db.lastRecipients[key]
+    if not name and key and self.forever and self:Ruleset() == "RP" then
+        -- Read names saved under the old realm-specific RP key.
+        name = self.db.lastRecipients[key:gsub("RP$", function() return self:Realm() end)]
+    end
     -- Restoring text must not navigate to Send Mail like an explicit contact click.
     if type(name) == "string" then
         if controller then self:SetRecipient(name)

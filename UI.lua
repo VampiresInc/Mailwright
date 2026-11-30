@@ -151,6 +151,13 @@ function M:RefreshAttachmentTabs()
     if not self.db then return end
     for _, b in ipairs(self.attachButtons or {}) do b:SetShown(self.db.options.showAttachTabs) end
 end
+function M:CycleCollectionDelay()
+    local current = self.db.options.delay
+    for _, delay in ipairs({0.1, 0.2, 0.35, 0.5, 0.75, 1, 1.5, 2, 3}) do
+        if delay > current then self:SetOption("delay", delay); return end
+    end
+    self:SetOption("delay", 0.1)
+end
 function M:SetOption(key, value)
     self.db.options[key] = value
     if key == "blockTrades" and self.mailOpen and not self.conflict then
@@ -173,7 +180,7 @@ function M:RegisterSettings()
     local scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", 0, -72); scroll:SetPoint("BOTTOMRIGHT", -28, 8)
     local content = CreateFrame("Frame", nil, scroll)
-    content:SetSize(560, 720); scroll:SetScrollChild(content)
+    content:SetSize(560, 790); scroll:SetScrollChild(content)
     local controls = {}
     local language = button(content, "", 16, -4, 350, function(b) M:ChooseLanguage(b) end)
     button(content, "Reload UI", 380, -4, 150, function() if ReloadUI then ReloadUI() end end)
@@ -182,7 +189,8 @@ function M:RegisterSettings()
     for _, pair in ipairs({{"showAttachTabs", "Show attachment tabs beside Send Mail"},
         {"items", "Collect attachments"}, {"money", "Collect money"}, {"auctions", "Include auction mail"},
         {"rememberLastRecipient", "Remember last recipient"}, {"express", "Express shortcuts"}, {"autoSend", "Express automatic send (sends mail immediately)"},
-        {"moneySubject", "Money subject"}, {"summary", "Money summary"}, {"blockTrades", "Block trades while the mailbox is open"}}) do
+        {"moneySubject", "Money subject"}, {"summary", "Money summary"}, {"collectionMessages", "Collection completion messages"},
+        {"inboxWarnings", "Inbox change warnings"}, {"blockTrades", "Block trades while the mailbox is open"}}) do
         local key = pair[1]
         controls[key] = checkbox(content, pair[2], 16, y, self.db.options[key], function(value) M:SetOption(key, value) end)
         y = y - 42
@@ -192,8 +200,7 @@ function M:RegisterSettings()
     end)
     label(content, "Click +1; Shift-click -1", 290, y - 14, 240)
     local delay = button(content, "", 16, y - 42, 260, function()
-        local n = M.db.options.delay + 0.25
-        M:SetOption("delay", n > 2 and 0.25 or n)
+        M:CycleCollectionDelay()
     end)
     label(content, "Click to cycle collection delay", 290, y - 48, 240)
     button(content, "Issue log", 16, y - 80, 180, function() M:ShowIssues() end)

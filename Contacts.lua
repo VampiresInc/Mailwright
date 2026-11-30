@@ -32,8 +32,8 @@ function M:AltRecipient(r)
 end
 function M:Compatible(r)
     if r.client and r.client ~= "" and r.client ~= self:Client() then return false, self:L("Different WoW client") end
-    if self.forever and r.ruleset and r.ruleset ~= "" and r.ruleset ~= self:Ruleset() then
-        return false, self:F("Mail unavailable: %s ruleset", self:L(r.ruleset))
+    if self.forever and r.ruleset and r.ruleset ~= "" and self:NormalizeRuleset(r.ruleset) ~= self:Ruleset() then
+        return false, self:F("Mail unavailable: %s ruleset", self:L(self:NormalizeRuleset(r.ruleset)))
     end
     if not self.forever and WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then
         if r.realm and r.realm ~= "" and r.realm ~= self:Realm() then return false, self:L("Different realm") end
@@ -165,10 +165,11 @@ function M:Recipients(group)
         else
             ok, why = M:Compatible(r)
         end
-        local key = name .. "\031" .. (r.ruleset or "")
+        local ruleset = M:NormalizeRuleset(r.ruleset)
+        local key = name .. "\031" .. (ruleset or "")
         if not seen[key] then
             seen[key] = true
-            list[#list + 1] = {name = name, ruleset = r.ruleset, ok = ok, why = why,
+            list[#list + 1] = {name = name, ruleset = ruleset, ok = ok, why = why,
                 class = r.class, className = r.className, level = r.level, rank = r.rank,
                 realm = r.realm, faction = r.faction}
         end
@@ -181,7 +182,7 @@ function M:Recipients(group)
                 -- Retail/Classic group by server; Forever groups by ruleset.
                 local sameRealm = r.realm and r.realm ~= "" and
                     string.lower(r.realm:gsub("%s", "")) == string.lower(self:Realm():gsub("%s", ""))
-                local inGroup = (self.forever and r.ruleset == self:Ruleset()) or (not self.forever and sameRealm)
+                local inGroup = (self.forever and self:NormalizeRuleset(r.ruleset) == self:Ruleset()) or (not self.forever and sameRealm)
                 if group == "All alts" or (inGroup and self:Compatible(r)
                     and self:CanRecipient(self:AltRecipient(r))) then add(r, true) end
             end
